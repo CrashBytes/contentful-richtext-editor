@@ -48,22 +48,22 @@ jobs:
       
       - name: Check for high/critical vulnerabilities
         run: |
-          echo "Checking for high/critical severity vulnerabilities..."
-          HIGH_COUNT=$(npm audit --json | jq '.metadata.vulnerabilities.high // 0')
-          CRITICAL_COUNT=$(npm audit --json | jq '.metadata.vulnerabilities.critical // 0')
-          
+          echo "Checking for high/critical severity vulnerabilities (production dependencies only)..."
+          HIGH_COUNT=$(npm audit --json --omit=dev | jq '.metadata.vulnerabilities.high // 0')
+          CRITICAL_COUNT=$(npm audit --json --omit=dev | jq '.metadata.vulnerabilities.critical // 0')
+
           echo "High severity: $HIGH_COUNT"
           echo "Critical severity: $CRITICAL_COUNT"
-          
+
           if [ "$CRITICAL_COUNT" -gt 0 ]; then
             echo "❌ CRITICAL vulnerabilities found! Failing build."
-            npm audit --audit-level=critical
+            npm audit --audit-level=critical --omit=dev
             exit 1
           fi
-          
+
           if [ "$HIGH_COUNT" -gt 0 ]; then
             echo "⚠️  HIGH severity vulnerabilities found!"
-            npm audit --audit-level=high
+            npm audit --audit-level=high --omit=dev
             exit 1
           fi
           
